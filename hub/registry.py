@@ -19,6 +19,12 @@ def _load_ui(source: Path):
     return importlib.import_module("ui.app")
 
 
+def _mount_tidy_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    from apps.tidy_one.ui.app import TidyOneApp
+    return TidyOneApp(parent, on_back=on_back)
+
+
+
 @dataclass(frozen=True)
 class AppDefinition:
     id: str
@@ -72,4 +78,17 @@ APPS: tuple[AppDefinition, ...] = (
         hover_description="Compare les fichiers identiques et garde toujours une copie. Les doublons choisis vont dans la Corbeille Windows.",
         factory=_mount_keep_one,
     ),
+        AppDefinition(
+        id="tidy-one",
+        title="TidyOne — Ranger mon dossier",
+        icon="🗂️",
+        short_desc="Trie vos fichiers en 1 clic",
+        hover_description=(
+            "Classe automatiquement vos photos, documents, vidéos et musiques "
+            "dans des dossiers clairs. Rien n'est supprimé et vous pouvez tout "
+            "annuler en un clic."
+        ),
+        factory=_mount_tidy_one,
+    ),
+
 )
