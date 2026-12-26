@@ -1,0 +1,75 @@
+"""Registre central des applications proposées par le mini store."""
+
+import importlib
+import sys
+import tkinter as tk
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+
+BASE = Path(__file__).resolve().parents[1]
+
+
+def _load_ui(source: Path):
+    source_text = str(source)
+    sys.path[:] = [source_text] + [entry for entry in sys.path if entry != source_text]
+    sys.modules.pop("ui.app", None)
+    sys.modules.pop("ui", None)
+    return importlib.import_module("ui.app")
+
+
+@dataclass(frozen=True)
+class AppDefinition:
+    id: str
+    title: str
+    icon: str
+    short_desc: str
+    hover_description: str
+    factory: Callable[[tk.Frame, Callable[[], None]], object]
+
+
+def _mount_cleaner(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    app_module = _load_ui(BASE / "apps" / "pc_cleaner")
+
+    shell = tk.Frame(parent, bg="#F5F7FA")
+    shell.pack(fill="both", expand=True)
+    back = tk.Button(
+        shell, text="← Retour aux outils", font=("Segoe UI", 9),
+        relief="flat", cursor="hand2", bg="#F5F7FA", fg="#2563EB",
+    )
+    back.pack(anchor="w", padx=18, pady=(12, 0))
+    app = app_module.CleanerApp(shell, on_back=on_back)
+    back.configure(command=app._on_close)
+    return app
+
+
+def _mount_keep_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    app_module = _load_ui(BASE / "apps" / "keep_one")
+
+    shell = tk.Frame(parent, bg="#F4F6FA")
+    shell.pack(fill="both", expand=True)
+    back = tk.Button(
+        shell, text="← Retour aux outils", font=("Segoe UI", 9),
+        relief="flat", cursor="hand2", bg="#F4F6FA", fg="#2563EB",
+    )
+    back.pack(anchor="w", padx=18, pady=(12, 0))
+    app = app_module.PhotoDedupApp(shell, on_back=on_back)
+    back.configure(command=app._on_close)
+    return app
+
+
+APPS: tuple[AppDefinition, ...] = (
+    AppDefinition(
+        id="pc-cleaner", title="Nettoyer mon PC", icon="🧹",
+        short_desc="Fichiers inutiles", 
+        hover_description="Repère les fichiers temporaires et éléments inutiles. Vos photos, documents et musiques restent intacts.",
+        factory=_mount_cleaner,
+    ),
+    AppDefinition(
+        id="keep-one", title="KeepOne — Photos en double", icon="🖼️",
+        short_desc="Retrouver les doublons",
+        hover_description="Compare les fichiers identiques et garde toujours une copie. Les doublons choisis vont dans la Corbeille Windows.",
+        factory=_mount_keep_one,
+    ),
+)
