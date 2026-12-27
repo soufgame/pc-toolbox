@@ -18,6 +18,13 @@ def _load_ui(source: Path):
     sys.modules.pop("ui", None)
     return importlib.import_module("ui.app")
 
+def _mount_big_files(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    from apps.big_files.ui.app_frame import BigFilesFrame
+    frame = BigFilesFrame(parent, on_back=on_back)
+    frame.pack(fill="both", expand=True)
+    return frame
+
+
 
 def _mount_tidy_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
     from apps.tidy_one.ui.app import TidyOneApp
@@ -99,4 +106,18 @@ APPS: tuple[AppDefinition, ...] = (
         ),
         factory=_mount_tidy_one,
     ),
+
+        AppDefinition(
+        id="big-files",
+        title="BigFiles — Gros fichiers",
+        icon="📦",
+        short_desc="Repérer ce qui prend de la place",
+        hover_description=(
+            "Scanne un dossier ou un disque pour afficher les fichiers les plus "
+            "lourds. Permet d'ouvrir leur emplacement ou de les envoyer dans la "
+            "Corbeille Windows."
+        ),
+        factory=_mount_big_files,
+    ),
+
 )
