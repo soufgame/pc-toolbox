@@ -24,83 +24,6 @@ def _mount_tidy_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
     return TidyOneApp(parent, on_back=on_back)
 
 
-def _mount_win_repair(parent: tk.Frame, on_back: Callable[[], None]) -> object:
-    from apps.win_repair.main import launch as launch_win_repair
-
-    shell = tk.Frame(parent, bg="#111827")
-    shell.pack(fill="both", expand=True)
-
-    back = tk.Button(
-        shell,
-        text="← Retour aux outils",
-        font=("Segoe UI", 9),
-        relief="flat",
-        cursor="hand2",
-        bg="#111827",
-        fg="#60A5FA",
-        activebackground="#111827",
-        activeforeground="#93C5FD",
-        command=on_back,
-    )
-    back.pack(anchor="w", padx=18, pady=(12, 0))
-
-    container = tk.Frame(shell, bg="#111827")
-    container.pack(expand=True)
-
-    tk.Label(
-        container,
-        text="🛠️",
-        font=("Segoe UI Emoji", 36),
-        bg="#111827",
-        fg="#F9FAFB",
-    ).pack(pady=(0, 8))
-
-    tk.Label(
-        container,
-        text="Win Repair — Réparation Windows",
-        font=("Segoe UI", 16, "bold"),
-        bg="#111827",
-        fg="#F9FAFB",
-    ).pack(pady=(0, 6))
-
-    tk.Label(
-        container,
-        text="DISM, SFC et CHKDSK sans redémarrage forcé.\nL'outil s'ouvre dans une fenêtre dédiée.",
-        font=("Segoe UI", 10),
-        bg="#111827",
-        fg="#9CA3AF",
-        justify="center",
-    ).pack(pady=(0, 18))
-
-    win_ref = {"window": None}
-
-    def open_tool() -> None:
-        win = win_ref["window"]
-        if win is not None and win.winfo_exists():
-            win.lift()
-            win.focus_force()
-            return
-        win_ref["window"] = launch_win_repair(parent.winfo_toplevel())
-
-    tk.Button(
-        container,
-        text="▶ Ouvrir Win Repair",
-        font=("Segoe UI", 10, "bold"),
-        bg="#10B981",
-        fg="#06281E",
-        activebackground="#059669",
-        activeforeground="#FFFFFF",
-        relief="flat",
-        padx=18,
-        pady=9,
-        cursor="hand2",
-        command=open_tool,
-    ).pack()
-
-    open_tool()
-    return shell
-
-
 @dataclass(frozen=True)
 class AppDefinition:
     id: str
@@ -175,16 +98,5 @@ APPS: tuple[AppDefinition, ...] = (
             "annuler en un clic."
         ),
         factory=_mount_tidy_one,
-    ),
-    AppDefinition(
-        id="win-repair",
-        title="Win Repair — Réparation Windows",
-        icon="🛠️",
-        short_desc="DISM, SFC et CHKDSK",
-        hover_description=(
-            "Exécute les commandes de diagnostic et de réparation Windows "
-            "(DISM, SFC, CHKDSK) avec suivi en temps réel et sans redémarrage forcé."
-        ),
-        factory=_mount_win_repair,
     ),
 )

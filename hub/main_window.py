@@ -1,6 +1,7 @@
 """Fenêtre principale et navigation intégrée du mini store."""
 
 import tkinter as tk
+from pathlib import Path
 from .registry import APPS, AppDefinition
 from .tooltip import Tooltip
 
@@ -11,7 +12,7 @@ ACCENT = "#2563EB"
 
 
 class MainWindow:
-    def __init__(self, root: tk.Tk) -> None:
+    def __init__(self, root: tk.Tk, initial_app_id: str | None = None) -> None:
         self.root = root
         self.root.title("Mes Outils PC")
         self.root.configure(bg=BG)
@@ -20,6 +21,10 @@ class MainWindow:
         self.page = tk.Frame(root, bg=BG)
         self.page.pack(fill="both", expand=True)
         self._show_home()
+        if initial_app_id:
+            app = next((item for item in APPS if item.id == initial_app_id), None)
+            if app is not None:
+                self._open_app(app)
 
     def _show_home(self) -> None:
         for child in self.page.winfo_children():
@@ -75,7 +80,12 @@ class MainWindow:
         definition.factory(host, self._show_home)
 
 
-def run() -> None:
+def run(initial_app_id: str | None = None, ready_file: Path | None = None) -> None:
     root = tk.Tk()
-    MainWindow(root)
+    MainWindow(root, initial_app_id=initial_app_id)
+    if ready_file is not None:
+        try:
+            ready_file.write_text("ready", encoding="utf-8")
+        except OSError:
+            pass
     root.mainloop()
