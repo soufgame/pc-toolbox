@@ -39,9 +39,9 @@ def _date(timestamp: float) -> str:
         return "?"
 
 
-class BigFilesFrame(tk.Frame):
+class BigFilesFrame(ttk.Frame):
     def __init__(self, parent, on_back=None):
-        super().__init__(parent, padx=10, pady=10)
+        super().__init__(parent, padding=14)
         self.on_back = on_back
         self.folder = tk.StringVar()
         self.filter_name = tk.StringVar(value="Tout")
@@ -57,7 +57,7 @@ class BigFilesFrame(tk.Frame):
 
     # ---------- construction ----------
     def _build(self):
-        top = tk.Frame(self)
+        top = ttk.Frame(self)
         top.pack(fill="x")
         if self.on_back:
             ttk.Button(top, text="← Retour au Hub", command=self._back).pack(side="left", padx=(0, 10))
@@ -69,7 +69,7 @@ class BigFilesFrame(tk.Frame):
         self.stop_button.pack(side="right")
         ttk.Label(self, textvariable=self.folder).pack(fill="x", pady=(8, 4))
 
-        bar = tk.Frame(self)
+        bar = ttk.Frame(self)
         bar.pack(fill="x", pady=(0, 6))
         for name in FILTERS:
             ttk.Radiobutton(bar, text=name, value=name, variable=self.filter_name,
@@ -82,12 +82,12 @@ class BigFilesFrame(tk.Frame):
 
         # Les barres du bas sont placées avant le tableau pour rester visibles
         ttk.Label(self, textvariable=self.status, anchor="w").pack(side="bottom", fill="x")
-        buttons = tk.Frame(self)
+        buttons = ttk.Frame(self)
         buttons.pack(side="bottom", fill="x", pady=6)
         ttk.Button(buttons, text="Ouvrir l'emplacement", command=self._open).pack(side="left")
         ttk.Button(buttons, text="Mettre à la corbeille", command=self._trash).pack(side="left", padx=5)
 
-        table = tk.Frame(self)
+        table = ttk.Frame(self)
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=tuple(COLUMNS), show="headings", selectmode="browse")
         for column, (_title, width, anchor) in COLUMNS.items():

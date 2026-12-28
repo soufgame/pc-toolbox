@@ -52,7 +52,7 @@ class TidyOneApp:
             self.tree.column(col, width=width, anchor="w")
         self.tree.pack(fill="both", expand=True)
         ttk.Label(self.frame, text="Les fichiers inconnus, cachés et les dossiers système sont laissés intacts.",
-                  foreground="#666").pack(anchor="w", pady=(8, 0))
+                  style="Muted.TLabel").pack(anchor="w", pady=(8, 0))
 
     def _browse(self):
         selected = filedialog.askdirectory(title="Choisir le dossier à ranger")

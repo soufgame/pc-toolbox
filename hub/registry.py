@@ -6,6 +6,7 @@ import tkinter as tk
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+from .theme import LIGHT_PALETTE, PillButton
 
 
 BASE = Path(__file__).resolve().parents[1]
@@ -46,13 +47,19 @@ def _mount_cleaner(parent: tk.Frame, on_back: Callable[[], None]) -> object:
 
     shell = tk.Frame(parent, bg="#F5F7FA")
     shell.pack(fill="both", expand=True)
-    back = tk.Button(
-        shell, text="← Retour aux outils", font=("Segoe UI", 9),
-        relief="flat", cursor="hand2", bg="#F5F7FA", fg="#2563EB",
+    top_bar = tk.Frame(shell, bg="#F5F7FA")
+    top_bar.pack(fill="x", padx=18, pady=(12, 0))
+    back = PillButton(
+        top_bar,
+        text="← Retour aux outils",
+        palette=LIGHT_PALETTE,
+        bg_override="#F5F7FA",
+        height=32,
+        padx=14,
     )
-    back.pack(anchor="w", padx=18, pady=(12, 0))
+    back.pack(anchor="w")
     app = app_module.CleanerApp(shell, on_back=on_back)
-    back.configure(command=app._on_close)
+    back._command = app._on_close
     return app
 
 
@@ -61,13 +68,19 @@ def _mount_keep_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
 
     shell = tk.Frame(parent, bg="#F4F6FA")
     shell.pack(fill="both", expand=True)
-    back = tk.Button(
-        shell, text="← Retour aux outils", font=("Segoe UI", 9),
-        relief="flat", cursor="hand2", bg="#F4F6FA", fg="#2563EB",
+    top_bar = tk.Frame(shell, bg="#F4F6FA")
+    top_bar.pack(fill="x", padx=18, pady=(12, 0))
+    back = PillButton(
+        top_bar,
+        text="← Retour aux outils",
+        palette=LIGHT_PALETTE,
+        bg_override="#F4F6FA",
+        height=32,
+        padx=14,
     )
-    back.pack(anchor="w", padx=18, pady=(12, 0))
+    back.pack(anchor="w")
     app = app_module.PhotoDedupApp(shell, on_back=on_back)
-    back.configure(command=app._on_close)
+    back._command = app._on_close
     return app
 
 
