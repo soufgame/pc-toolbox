@@ -6,7 +6,7 @@ import tkinter as tk
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
-from .theme import LIGHT_PALETTE, PillButton
+from .theme import LIGHT_PALETTE, PillButton, get_palette
 
 
 BASE = Path(__file__).resolve().parents[1]
@@ -19,18 +19,6 @@ def _load_ui(source: Path):
     sys.modules.pop("ui", None)
     return importlib.import_module("ui.app")
 
-def _mount_big_files(parent: tk.Frame, on_back: Callable[[], None]) -> object:
-    from apps.big_files.ui.app_frame import BigFilesFrame
-    frame = BigFilesFrame(parent, on_back=on_back)
-    frame.pack(fill="both", expand=True)
-    return frame
-
-
-
-def _mount_tidy_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
-    from apps.tidy_one.ui.app import TidyOneApp
-    return TidyOneApp(parent, on_back=on_back)
-
 
 @dataclass(frozen=True)
 class AppDefinition:
@@ -40,6 +28,43 @@ class AppDefinition:
     short_desc: str
     hover_description: str
     factory: Callable[[tk.Frame, Callable[[], None]], object]
+
+
+def _mount_big_files(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    from apps.big_files.ui.app_frame import BigFilesFrame
+
+    frame = BigFilesFrame(parent, on_back=on_back)
+    frame.pack(fill="both", expand=True)
+    return frame
+
+
+def _mount_tidy_one(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    from apps.tidy_one.ui.app import TidyOneApp
+
+    return TidyOneApp(parent, on_back=on_back)
+
+
+def _mount_img_convert(parent: tk.Frame, on_back: Callable[[], None]) -> object:
+    from apps.pix_shift.ui.app_window import ImgConvertWindow
+
+    pal = get_palette()
+    shell = tk.Frame(parent, bg=pal.bg)
+    shell.pack(fill="both", expand=True)
+    top_bar = tk.Frame(shell, bg=pal.bg)
+    top_bar.pack(fill="x", padx=18, pady=(12, 0))
+    back = PillButton(
+        top_bar,
+        text="← Retour aux outils",
+        palette=pal,
+        bg_override=pal.bg,
+        height=32,
+        padx=14,
+    )
+    back.pack(anchor="w")
+
+    app = ImgConvertWindow(shell, standalone=False, on_back=on_back)
+    back._command = app._close
+    return app
 
 
 def _mount_cleaner(parent: tk.Frame, on_back: Callable[[], None]) -> object:
@@ -119,8 +144,7 @@ APPS: tuple[AppDefinition, ...] = (
         ),
         factory=_mount_tidy_one,
     ),
-
-        AppDefinition(
+    AppDefinition(
         id="big-files",
         title="BigFiles — Gros fichiers",
         icon="📦",
@@ -132,5 +156,16 @@ APPS: tuple[AppDefinition, ...] = (
         ),
         factory=_mount_big_files,
     ),
-
+    AppDefinition(
+        id="pic-flip",
+        title="PicFlip — Convertisseur d'images",
+        icon="🔄",
+        short_desc="Convertir vos images en lot",
+        hover_description=(
+            "Convertit une ou plusieurs images entre plusieurs formats (JPG, PNG, "
+            "WEBP, BMP, TIFF, ICO) avec gestion de la qualité, de la transparence "
+            "et du redimensionnement."
+        ),
+        factory=_mount_img_convert,
+    ),
 )

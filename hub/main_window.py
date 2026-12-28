@@ -21,8 +21,8 @@ class MainWindow:
     def __init__(self, root: tk.Tk, initial_app_id: str | None = None) -> None:
         self.root = root
         self.root.title("Mes Outils PC")
-        self.root.minsize(760, 560)
-        self.root.geometry("920x650")
+        self.root.minsize(780, 620)
+        self.root.geometry("920x700")
 
         self._apply_theme_to_root()
 
@@ -57,12 +57,12 @@ class MainWindow:
         for child in self.page.winfo_children():
             child.destroy()
 
-        body = tk.Frame(self.page, bg=pal.bg, padx=44, pady=34)
+        body = tk.Frame(self.page, bg=pal.bg, padx=40, pady=24)
         body.pack(fill="both", expand=True)
 
         # En-tête moderne avec bouton de bascule Sombre / Clair
         header = tk.Frame(body, bg=pal.bg)
-        header.pack(fill="x", pady=(0, 26))
+        header.pack(fill="x", pady=(0, 20))
 
         title_col = tk.Frame(header, bg=pal.bg)
         title_col.pack(side="left", fill="x", expand=True)
@@ -103,15 +103,15 @@ class MainWindow:
                 on_click=lambda app=definition: self._open_app(app),
                 on_hover=lambda text=definition.hover_description: self._set_explanation(text),
                 palette=pal,
-                height=166,
+                height=134,
             )
-            pad_right = 16 if index % 2 == 0 else 0
+            pad_right = 14 if index % 2 == 0 else 0
             card.grid(
                 row=index // 2,
                 column=index % 2,
                 sticky="nsew",
                 padx=(0, pad_right),
-                pady=(0, 16),
+                pady=(0, 12),
             )
             Tooltip(card, definition.hover_description)
 

@@ -232,6 +232,40 @@ def configure_ttk_styles(root: tk.Misc, palette: ThemePalette | None = None) -> 
     )
 
     style.configure(
+        "TCheckbutton",
+        background=pal.bg,
+        foreground=pal.ink,
+        indicatorcolor=pal.surface,
+        font=(FONT_FAMILY, 9),
+    )
+    style.map(
+        "TCheckbutton",
+        background=[("active", pal.bg)],
+        indicatorcolor=[("selected", pal.accent)],
+    )
+
+    style.configure(
+        "TLabelframe",
+        background=pal.bg,
+        bordercolor=pal.border,
+        lightcolor=pal.border,
+        darkcolor=pal.border,
+    )
+    style.configure(
+        "TLabelframe.Label",
+        background=pal.bg,
+        foreground=pal.muted,
+        font=(FONT_FAMILY, 9, "bold"),
+    )
+
+    style.configure(
+        "Horizontal.TScale",
+        background=pal.bg,
+        troughcolor=pal.surface_alt,
+        bordercolor=pal.border,
+    )
+
+    style.configure(
         "Horizontal.TProgressbar",
         troughcolor=pal.surface_alt,
         background=pal.accent,
@@ -442,7 +476,7 @@ class ModernCard(tk.Canvas):
         )
 
         # Badge d'icône arrondi en haut à gauche
-        badge_x, badge_y, badge_s = 22, 20, 48
+        badge_x, badge_y, badge_s = 20, 16, 44
         badge_bg = pal.accent if self._hovered else pal.accent_soft
         draw_rounded_rect(
             self,
@@ -450,7 +484,7 @@ class ModernCard(tk.Canvas):
             badge_y,
             badge_x + badge_s,
             badge_y + badge_s,
-            radius=13,
+            radius=12,
             fill=badge_bg,
             outline="",
         )
@@ -458,13 +492,13 @@ class ModernCard(tk.Canvas):
             badge_x + badge_s / 2,
             badge_y + badge_s / 2,
             text=self._icon,
-            font=("Segoe UI Emoji", 20),
+            font=("Segoe UI Emoji", 18),
             fill="#FFFFFF" if self._hovered else pal.ink,
         )
 
         # Pilule "Ouvrir →" en haut à droite
         pill_w, pill_h = 78, 26
-        px1, py1 = w - 22 - pill_w, 24
+        px1, py1 = w - 20 - pill_w, 20
         pill_fill = pal.accent_soft if self._hovered else pal.surface_alt
         pill_fg = pal.accent_fg if self._hovered else pal.muted
         draw_rounded_rect(
@@ -487,22 +521,22 @@ class ModernCard(tk.Canvas):
 
         # Titre & sous-titre
         self.create_text(
-            22,
-            84,
+            20,
+            72,
             text=self._title,
             anchor="nw",
-            font=(FONT_FAMILY, 12, "bold"),
+            font=(FONT_FAMILY, 11, "bold"),
             fill=pal.ink,
-            width=w - 44,
+            width=w - 40,
         )
         self.create_text(
-            22,
-            114,
+            20,
+            99,
             text=self._subtitle,
             anchor="nw",
             font=(FONT_FAMILY, 9),
             fill=pal.muted,
-            width=w - 44,
+            width=w - 40,
         )
 
     def _on_enter(self, _event=None) -> None:

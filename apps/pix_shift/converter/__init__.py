@@ -1,0 +1,1 @@
+"""Logique métier (sans Tkinter)."""
